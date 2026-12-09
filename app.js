@@ -785,7 +785,7 @@ function renderBar() {
     view === "design"
       ? t
         ? `<button id="backFlow" class="back">← Machine flow</button><span class="crumb">/</span><b>${esc(t.name)}</b><span class="grow"></span><button id="laneBtn">+ Lane</button><button id="resourceBtn">Resources</button>`
-        : `<b>Machine flow</b><span class="grow"></span><button id="resourceBtn">Resources</button><button id="settingsToggle">${showSettings ? "Hide settings" : "Settings"}</button>`
+        : `<b></b><span class="grow"></span><button id="resourceBtn">Resources</button><button id="settingsToggle">${showSettings ? "Hide settings" : "Settings"}</button>`
       : view === "timeline"
         ? `<b>Execution timeline</b><span class="grow"></span><select id="scope" style="width:160px"><option value="cycle">Selected cycle</option><option value="startup">Startup</option><option value="setup">Preparation</option><option value="changeover">Changeover</option><option value="shutdown">Shutdown</option><option value="run">Full run</option></select>`
         : `<b>${view === "analysis" ? "Performance analysis" : "Guide"}</b>`;
@@ -1448,8 +1448,45 @@ function renderAnalysis() {
   $("printBtn").onclick = () => window.print();
 }
 function renderHelp() {
-  $("workspace").innerHTML =
-    `<div class="page help"><h2>Build your machine model</h2><p class="sub">No fixed machine architecture, controller vendor, or required vision system.</p><div class="panel"><h3>1 · Define your execution lanes</h3><p>Create one lane for each independently executing entity: operator, PLC task, PC thread, motion controller, or hardware process. Rename or delete unused lanes using the lane header menu. A lane is a single executor, so its operations cannot overlap.</p><h3>2 · Model each production phase</h3><p>Start with a high-level machine flow. Add any major steps and assign their execution phase. Enter a measured duration or open details to replace that duration with connected operations. Major steps are sequential; concurrent work belongs within one step. Drag or click any library operation to add it. Customize timing, names, category, frequency and resource requirements in the inspector.</p><h3>3 · Connect dependencies</h3><p>Click an operation's bottom + port, then the destination's top arrow port. An operation with multiple incoming connections waits for all prerequisites. Operations with no prerequisites can start immediately, subject to lane/resource availability. The vertical layout resolves scheduling priority when otherwise tied; it is not a dependency. Connect sequential operations explicitly. Move cards between lanes by dragging.</p><h3>4 · Define resources</h3><p>Use Resources to create shared axes, fixtures, cameras, operators, or other exclusive devices. Assign them to operations that occupy them. For asynchronous motion, represent the motion itself on its hardware lane and use an explicit completion dependency only where the controller must wait.</p><h3>5 · Simulate and optimize</h3><p>Run the simulation. The timeline displays the execution schedule, and Analysis shows critical-chain exposure, utilization, and production capacity. Save a baseline before changing durations or dependencies. Export a JSON project to keep a portable backup.</p></div><div class="panel"><h3>Prototype limitations</h3><p>This deterministic resource-constrained simulator models acyclic phase graphs and sequential cycles. It supports fork/join, fixed durations, periodic actions and exclusive resources held for an operation's full duration. It does not yet simulate mutually exclusive conditional branches, stochastic faults, preemption, continuous background loops, buffers, overlapping cycles, shared multi-machine dispatch, or full shift calendars. Motion estimates use ideal rest-to-rest linear profiles. Results are estimates, not safety or validation recommendations.</p></div></div>`;
+  $("workspace").innerHTML = `
+    <div class="page help">
+      <h2>Quick Start Guide</h2>
+      <p class="sub">Model, analyze, and optimize your production machine.</p>
+
+      <div class="panel">
+        <h3>1 · Build your machine flow</h3>
+        <p>Add major steps and assign their execution phase.
+        Enter a duration or open Details to model individual operations.</p>
+
+        <h3>2 · Define execution lanes</h3>
+        <p>Create lanes for operators, software threads, PLC tasks,
+        or hardware processes. Each lane executes one operation at a time.</p>
+
+        <h3>3 · Connect operations</h3>
+        <p>Connect the bottom + port to the destination's top port.
+        Connected operations wait for their prerequisites.
+        Independent operations can execute in parallel across lanes.</p>
+
+        <h3>4 · Assign resources</h3>
+        <p>Define shared resources such as axes, cameras, fixtures,
+        and operators to prevent conflicting operations.</p>
+
+        <h3>5 · Simulate and optimize</h3>
+        <p>Review the timeline, utilization, and production capacity.
+        Save a baseline to compare improvements.
+        Export your project to keep a backup.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Simulation limitations</h3>
+        <p>Major steps execute sequentially.
+        Operations support fixed durations, parallel execution,
+        periodic actions, and exclusive resources.
+        Conditional branching, random faults, and overlapping cycles
+        are not currently supported.</p>
+        <p>Results are estimates based on your machine model.</p>
+      </div>
+    </div>`;
 }
 
 function openStage(id) {
@@ -1525,7 +1562,7 @@ function renderOverview() {
       .join("");
     if (category === "cycle") html += "</section>";
   }
-  ws.innerHTML = `<div class="overview"><div class="overintro"><div><div class="eyebrow">PROCESS DESIGNER</div><h1>Map your machine.</h1><p>Start with the major steps. Enter a time directly, or open a step to model the operations, threads and resources inside it.</p></div><button class="primary" id="addStageTop">+ Add step</button></div><div class="flowlegend"><span>Machine sequence</span><span>Drag to reorder within a phase</span></div>${html || '<div class="blankflow"><h2>Start with one step</h2><p>Add a machine operation such as power on, load material or process part. Nothing is required.</p></div>'}<button class="addmajor" id="addStageBottom">+ Add major step</button><p class="overviewhint">Major steps run sequentially. Model concurrent work within the same step. The production loop repeats; optional changeover steps interrupt it at the configured interval.</p></div>`;
+  ws.innerHTML = `<div class="overview"><div class="overintro"><div><div class="eyebrow">PROCESS DESIGNER</div><h1>Map your process.</h1><p>Start with the major steps. Enter a time directly, or open a step to model the operations, threads and resources inside it.</p></div><button class="primary" id="addStageTop">+ Add step</button></div><div class="flowlegend"><span>Machine sequence</span><span>Drag to reorder within a phase</span></div>${html || '<div class="blankflow"><h2>Start with one step</h2><p>Add a machine operation such as power on, load material or process part. Nothing is required.</p></div>'}<button class="addmajor" id="addStageBottom">+ Add major step</button><p class="overviewhint">Major steps run sequentially. Model concurrent work within the same step. The production loop repeats; optional changeover steps interrupt it at the configured interval.</p></div>`;
   $("addStageTop").onclick = $("addStageBottom").onclick = () => stageDialog();
   ws.querySelectorAll("[data-openstage]").forEach(
     (b) => (b.onclick = () => openStage(b.dataset.openstage)),
